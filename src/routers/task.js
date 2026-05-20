@@ -35,6 +35,16 @@ router.get('/tasks', auth, async (req, res) => {
 		sort[parts[0]] = parts[1] === 'desc' ? -1 : 1;
 	}
 
+	// Validate limit and skip: must be non-negative integers when provided
+	for (const param of ['limit', 'skip']) {
+		if (req.query[param] !== undefined) {
+			const val = parseInt(req.query[param]);
+			if (isNaN(val) || val < 0 || String(val) !== String(req.query[param]).trim()) {
+				return res.status(400).send({ error: `Invalid value for ${param}; expected non-negative integer` });
+			}
+		}
+	}
+
 	try {
 		// This is also a way to fetch tasks for particular user
 		// const tasks = await Task.find({ author: req.user._id });
