@@ -25,8 +25,12 @@ router.get('/tasks', auth, async (req, res) => {
 	const sort = {};
 
 	// Get query parameter for completed
-	if (req.query.completed) {
-		match.completed = req.query.completed === 'true';
+	if (req.query.completed !== undefined) {
+		const completedLower = req.query.completed.toLowerCase();
+		if (completedLower !== 'true' && completedLower !== 'false') {
+			return res.status(400).send({ error: 'Invalid value for completed; expected true or false' });
+		}
+		match.completed = completedLower === 'true';
 	}
 
 	// Get query parameter for sortBy

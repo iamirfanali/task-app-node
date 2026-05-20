@@ -31,6 +31,46 @@ test('Should fetch user tasks', async () => {
 	expect(response.body.length).toEqual(2);
 });
 
+test('Should return 400 for invalid completed query value', async () => {
+	const response = await request(app)
+		.get('/tasks?completed=foo')
+		.set('Authorization', `Bearer ${userOne.tokens[0].token}`)
+		.send()
+		.expect(400);
+
+	expect(response.body.error).toBe('Invalid value for completed; expected true or false');
+});
+
+test('Should return 400 for completed=1 (not a boolean string)', async () => {
+	await request(app)
+		.get('/tasks?completed=1')
+		.set('Authorization', `Bearer ${userOne.tokens[0].token}`)
+		.send()
+		.expect(400);
+});
+
+test('Should accept completed=True (case-insensitive)', async () => {
+	const response = await request(app)
+		.get('/tasks?completed=True')
+		.set('Authorization', `Bearer ${userOne.tokens[0].token}`)
+		.send()
+		.expect(200);
+
+	// userOne has one completed task (taskTwo)
+	expect(response.body.length).toEqual(1);
+});
+
+test('Should accept completed=FALSE (case-insensitive)', async () => {
+	const response = await request(app)
+		.get('/tasks?completed=FALSE')
+		.set('Authorization', `Bearer ${userOne.tokens[0].token}`)
+		.send()
+		.expect(200);
+
+	// userOne has one incomplete task (taskOne)
+	expect(response.body.length).toEqual(1);
+});
+
 test('Should not delete other users tasks', async () => {
 	const response = await request(app)
 		.delete(`/tasks/${taskOne._id}`)
