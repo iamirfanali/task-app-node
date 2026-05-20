@@ -64,6 +64,20 @@ test('Should not get profile for unauthenticated user', async () => {
 	await request(app).get('/users/profile').send().expect(401);
 });
 
+test('Should return Authentication required when Authorization header is missing', async () => {
+	const response = await request(app).get('/users/profile').send().expect(401);
+	expect(response.body).toMatchObject({ error: 'Authentication required' });
+});
+
+test('Should return Authentication required when Authorization header is malformed', async () => {
+	const response = await request(app)
+		.get('/users/profile')
+		.set('Authorization', 'NotABearerToken')
+		.send()
+		.expect(401);
+	expect(response.body).toMatchObject({ error: 'Authentication required' });
+});
+
 test('Should delete profile for user', async () => {
 	await request(app)
 		.delete('/users/profile')
