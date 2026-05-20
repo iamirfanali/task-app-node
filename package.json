@@ -6,7 +6,8 @@
 	"scripts": {
 		"start": "node src/index.js",
 		"dev": "env-cmd ./config/dev.env nodemon src/index.js",
-		"test": "env-cmd ./config/test.env jest --watch --runInBand"
+		"test": "env-cmd ./config/test.env jest --watch --runInBand",
+		"format": "prettier --write ."
 	},
 	"jest": {
 		"testEnvironment": "node"
