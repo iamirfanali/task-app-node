@@ -23,6 +23,10 @@ router.post('/users/signup', async (req, res) => {
 
 // POST Login Route
 router.post('/users/login', async (req, res) => {
+	if (!req.body.email || !req.body.password) {
+		return res.status(400).send({ error: 'email and password are required' });
+	}
+
 	try {
 		const user = await User.findByCredentials(req.body.email, req.body.password);
 		const token = await user.generateAuthToken();

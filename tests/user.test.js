@@ -56,6 +56,33 @@ test('Should not login nonexistent user', async () => {
 		.expect(400);
 });
 
+test('Should return 400 with validation error when login body is empty', async () => {
+	const response = await request(app)
+		.post('/users/login')
+		.send({})
+		.expect(400);
+
+	expect(response.body.error).toBe('email and password are required');
+});
+
+test('Should return 400 with validation error when password is missing', async () => {
+	const response = await request(app)
+		.post('/users/login')
+		.send({ email: userOne.email })
+		.expect(400);
+
+	expect(response.body.error).toBe('email and password are required');
+});
+
+test('Should return 400 with validation error when email is missing', async () => {
+	const response = await request(app)
+		.post('/users/login')
+		.send({ password: userOne.password })
+		.expect(400);
+
+	expect(response.body.error).toBe('email and password are required');
+});
+
 test('Should get profile for user', async () => {
 	await request(app).get('/users/profile').set('Authorization', `Bearer ${userOne.tokens[0].token}`).send().expect(200);
 });
